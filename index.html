@@ -1,0 +1,117 @@
+<!--
+  Copyright (c) 2026 Pablo Daniel De Luca
+  Ink318 Software
+  Email: dress318@gmail.com
+  Todos los derechos reservados.
+-->
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hacé tu pedido</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Orbitron:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#17150f;--panel:#201d15;--line:#3a352a;--txt:#ece4d0;--dim:#9b937d;--amber:#ffb000;--amber-ink:#1a1400;--err:#ff6b57;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--txt);font:400 16px/1.55 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+main{max-width:520px;margin:0 auto;padding:28px 18px 40px}
+header{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.led{width:12px;height:12px;border-radius:50%;background:var(--amber);box-shadow:0 0 10px 2px rgba(255,176,0,.55);flex:none}
+h1{font:700 22px/1.2 Orbitron,"JetBrains Mono",monospace;letter-spacing:.04em;margin:0}
+.sub{color:var(--dim);margin:0 0 22px;font-size:14px}
+form{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:18px}
+.tipo{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:6px;overflow:hidden;margin:0 0 18px;padding:0}
+.tipo legend{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.tipo input{position:absolute;opacity:0;pointer-events:none}
+.tipo label{display:block;text-align:center;padding:13px 8px;cursor:pointer;color:var(--dim);font-weight:700;user-select:none}
+.tipo label+input+label{border-left:1px solid var(--line)}
+.tipo input:checked+label{background:var(--amber);color:var(--amber-ink)}
+.tipo input:focus-visible+label{outline:2px solid var(--txt);outline-offset:-4px}
+.campo{margin-bottom:16px}
+.campo>label{display:block;margin-bottom:6px;font-size:14px;color:var(--dim)}
+input[type=text],input[type=tel],textarea{width:100%;background:var(--bg);color:var(--txt);border:1px solid var(--line);border-radius:4px;padding:12px;font:inherit;font-size:16px}
+textarea{min-height:96px;resize:vertical}
+input:focus-visible,textarea:focus-visible{outline:2px solid var(--amber);outline-offset:1px;border-color:var(--amber)}
+input:user-invalid,textarea:user-invalid{border-color:var(--err)}
+button{width:100%;margin-top:6px;padding:15px;border:0;border-radius:4px;cursor:pointer;background:var(--amber);color:var(--amber-ink);font:700 17px "JetBrains Mono",monospace}
+button:active{filter:brightness(.9)}
+button:focus-visible{outline:2px solid var(--txt);outline-offset:2px}
+.nota{color:var(--dim);font-size:13px;margin:14px 0 0}
+#msg{color:var(--err);font-size:14px;margin:12px 0 0;min-height:1.4em}
+</style>
+</head>
+<body>
+<main>
+  <header><span class="led" aria-hidden="true"></span><h1>Hacé tu pedido</h1></header>
+  <p class="sub">Completá los datos y te llega todo armado a WhatsApp.</p>
+
+  <form id="f" autocomplete="on" novalidate>
+    <fieldset class="tipo">
+      <legend>Qué necesitás</legend>
+      <input type="radio" name="tipo" id="t1" value="Compra" checked>
+      <label for="t1">Comprar un control</label>
+      <input type="radio" name="tipo" id="t2" value="Reparación">
+      <label for="t2">Reparar el mío</label>
+    </fieldset>
+
+    <div class="campo"><label for="nombre">Tu nombre</label>
+      <input type="text" id="nombre" autocomplete="name" maxlength="80" required></div>
+    <div class="campo"><label for="telefono">Tu teléfono</label>
+      <input type="tel" id="telefono" autocomplete="tel" inputmode="tel" placeholder="11 5555 5555" required></div>
+    <div class="campo"><label for="direccion">Tu dirección</label>
+      <input type="text" id="direccion" autocomplete="street-address" maxlength="200" required></div>
+    <div class="campo"><label for="detalle" id="lblDetalle"></label>
+      <textarea id="detalle" maxlength="600" required></textarea></div>
+
+    <button type="submit" id="btn"></button>
+    <p id="msg" role="alert" aria-live="polite"></p>
+    <p class="nota">Se abre WhatsApp con tu pedido ya escrito. Tocá enviar y, si podés, mandá también una foto del control en ese chat.</p>
+  </form>
+</main>
+
+<script>
+(function () {
+  // Número que recibe los pedidos (con código de país, sin + ni espacios)
+  var NUMERO = "5491178942338";
+  var $ = function (id) { return document.getElementById(id); };
+
+  function tipo() { return document.querySelector("input[name=tipo]:checked").value; }
+
+  function refrescar() {
+    var rep = tipo() === "Reparación";
+    $("lblDetalle").textContent = rep ? "Marca del equipo y qué le pasa" : "Marca del equipo y qué control necesitás";
+    $("detalle").placeholder = rep ? "Ej: Samsung, no enciende" : "Ej: Samsung Smart TV, control original";
+    $("btn").textContent = rep ? "Pedir reparación por WhatsApp" : "Comprar por WhatsApp";
+  }
+  document.querySelectorAll("input[name=tipo]").forEach(function (r) { r.addEventListener("change", refrescar); });
+  refrescar();
+
+  $("f").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    $("msg").textContent = "";
+    if (!$("f").checkValidity()) { $("f").reportValidity(); return; }
+    var digitos = $("telefono").value.replace(/\D/g, "");
+    if (digitos.length < 8 || digitos.length > 15) {
+      $("msg").textContent = "El teléfono no parece válido. Poné la característica, ej: 11 5555 5555.";
+      $("telefono").focus();
+      return;
+    }
+    var texto = [
+      "*Nuevo pedido*",
+      "Tipo: " + tipo(),
+      "Nombre: " + $("nombre").value.trim(),
+      "Teléfono: " + $("telefono").value.trim(),
+      "Dirección: " + $("direccion").value.trim(),
+      "Detalle: " + $("detalle").value.trim()
+    ].join("\n");
+    $("btn").textContent = "Abriendo WhatsApp…";
+    window.location.href = "https://wa.me/" + NUMERO + "?text=" + encodeURIComponent(texto);
+    setTimeout(refrescar, 2500);
+  });
+})();
+</script>
+</body>
+</html>
